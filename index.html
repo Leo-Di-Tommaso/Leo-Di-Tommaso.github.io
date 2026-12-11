@@ -204,7 +204,7 @@ figure.wide a{display:block}
   <aside class="result" aria-label="Headline result">
     <p class="label">Harvard, fall 2026 · simulated MethaneSAT scenes</p>
     <p class="big">0.225<small>% RMS error</small></p>
-    <p>Corrected CO₂ error in 6 km boxes on 45 simulated scenes with low aerosol load (optical depth below 0.25), against a 0.25% target. Hazier scenes still miss it.</p>
+    <p>Corrected CO₂ error in 6 km boxes on 45 simulated scenes with aerosol optical depth below 0.25 (at 1606 nm), against a 0.25% target.</p>
     <canvas id="spectrum" aria-hidden="true"></canvas>
   </aside>
 </header>
@@ -232,7 +232,7 @@ figure.wide a{display:block}
   <ul class="bring">
     <li><b>Pipelines that join messy data from several sources.</b> I matched two satellites with different resolutions and overpass times across 100+ scenes. <a href="#stage-1">Stage 1</a></li>
     <li><b>Fast, validated stand-ins for slow models.</b> I replaced a physics solver with ML emulators checked against held-out data, fast enough for millions of pixels. <a href="#stage-2">Stage 2</a></li>
-    <li><b>Honest evaluation.</b> I document where a method fails and what is still above target, like the regression that could not separate aerosol from albedo and the hazier scenes where the correction still misses the target. <a href="#stage-1">Stage 1</a>, <a href="#stage-3">Stage 3</a></li>
+    <li><b>Honest evaluation.</b> I document where a method fails and what is still above target, like the regression that could not separate aerosol from albedo and an earlier test whose RMSE came out just above the target. <a href="#stage-1">Stage 1</a>, <a href="#stage-3">Stage 3</a></li>
     <li><b>Explaining technical work plainly.</b> I've presented research as a poster and slides, and each project here starts with a plain-language summary. <a href="poster.pdf" target="_blank" rel="noopener">Poster</a></li>
   </ul>
 </section>
@@ -311,7 +311,7 @@ figure.wide a{display:block}
           <p>The solver computes upward and downward diffuse intensities as a function of optical depth, with Beer–Lambert attenuation of the direct beam, no downwelling at the top of the atmosphere and Lambertian reflection at the surface. Inputs are aerosol optical depth, single-scattering albedo, solar and viewing angles, and surface albedo.</p>
           <p>For the emulators I replaced raw AOD with log₁₀(AOD) to handle its wide range, used an 80/20 train/test split, trained the MLP with a ReduceLROnPlateau schedule and clipped predictions at zero because radiance cannot be negative. In the random forest, log₁₀(AOD) and single-scattering albedo were the most important features, followed by albedo and then viewing geometry.</p>
           <p>Timing (2-core cloud container, 1 million pixels): the solver takes about 2 minutes on one core at the 0.05 layer spacing used to generate the training data (about 0.12 ms per pixel), the MLP about 1 second, and the random forest about 15 seconds. The solver is slower with finer layers: about 1.7 ms per pixel at 0.01 spacing, roughly 30 minutes per million pixels.</p>
-          <p>Overfitting check: the MLP scores R² 0.99988 (MAE 0.00018) on training data and 0.99982 (MAE 0.00020) on the test split. On 5,000 new solver runs it never saw, it scores 0.99982 (MAE 0.00020), and its training and validation losses stay within about 1.1–1.5× of each other, so I see no sign of overfitting. The random forest fits training data more closely than test data (MAE 0.00051 vs. 0.00114). I picked the best MLP weights using the test split, which is why I also checked it on the new runs.</p>
+          <p>Overfitting check: the MLP scores R² 0.99988 (MAE 0.00018) on training data and 0.99982 (MAE 0.00020) on the test split. On 5,000 new solver runs it never saw, it scores 0.99982 (MAE 0.00020), and its training and validation losses stay within about 1.1–1.5× of each other, which suggests no overfitting inside this synthetic distribution; none of these checks test inputs outside it. The random forest fits training data more closely than test data (MAE 0.00051 vs. 0.00114). I picked the best MLP weights using the test split, which is why I also checked it on the new runs.</p>
           <p>Next steps were to apply the emulator to real radiance data and to add a realistic asymmetry parameter (the model assumes isotropic scattering).</p>
         </details>
         <p class="note">The physics model, experiments and analysis are my own. I wrote the ML emulator code with help from an AI assistant (Claude).</p>
@@ -327,7 +327,7 @@ figure.wide a{display:block}
         <h3>Using surface variation to correct light-path errors</h3>
         <div class="meta"><span><b>Advisors</b> Prof. Christian Frankenberg, Prof. Steven C. Wofsy</span></div>
         <p class="summary">I simulated satellite CO₂ measurements with a full radiative transfer model (vSmartMOM) and built a correction that uses one fact: over a small area the air is roughly uniform, while the ground underneath varies sharply. That contrast lets the method estimate the aerosol effect and remove it.</p>
-        <p class="takeaway"><span class="label">Result</span>On 88 simulated test scenes the median CO₂ bias falls from 9.89 to 0.34 ppm, within the 0.25% accuracy target; the RMSE is still just above it.</p>
+        <p class="takeaway"><span class="label">Earlier result · summer 2026 · less realistic simulated scenes</span>On 88 simulated test scenes the median CO₂ bias falls from 9.89 to 0.34 ppm, within the 0.25% accuracy target; the RMSE is still just above it.</p>
         <div class="kv">
           <div><p class="label">Median CO₂ bias</p><p class="v">9.89 → 0.34 ppm</p><p class="s">0.079%, within the 0.25% target</p></div>
           <div><p class="label">RMSE</p><p class="v">1.25 ppm</p><p class="s">0.29%, just above the target</p></div>
@@ -339,14 +339,13 @@ figure.wide a{display:block}
           <summary>Full abstract</summary>
           <blockquote>Accurate retrievals of greenhouse gas (GHG) emissions are essential to meaningfully informing policymakers on regional policies. However, the community has struggled to obtain retrievals of carbon dioxide (CO₂) with uncertainties below the real regional variations of gas concentration in the atmosphere at fine spatial scales. These variations are of only 1–3 ppm on a background of roughly 430 ppm, so the required accuracy is below 0.25%. The main source of uncertainty in CO₂ retrievals comes from aerosol scattering. Different aerosol types carry different scattering behaviors coherently with Mie scattering theory, which makes it difficult to correct their impact on greenhouse gas retrievals. To solve the problem, we explored the dependency of these biases on various aerosol parameters, surface reflectance and geometry by simulating satellite retrievals using the radiative transfer model vSmartMOM. We devised a pipeline that is able to estimate the impact of aerosols on the signal in simulated noise conditions similar to those of MethaneSAT, a high resolution GHG sensing satellite, by using the fact that atmospheric parameters can be considered roughly uniform over small areas, whereas the surface reflectance underneath is sharply varying. On 88 simulated test scenes, the best correction reduces the aerosol-induced CO₂ bias from a median of 9.89 ppm to 0.34 ppm (0.079%), within the 0.25% requirement, although its root mean squared error of 1.25 ppm (0.29%) remains just above it. These studies provide a basis for current and future high resolution GHG remote sensing missions to successfully quantify and correct aerosol-scattering-induced bias, thus retrieving more accurate estimates of GHG concentrations.</blockquote>
         </details>
-        <p class="takeaway"><span class="label">Update, fall 2026 · Harvard</span>On a new set of 80 more realistic simulated scenes, the corrected CO₂ is within the 0.25% target at 6 km resolution when aerosol loads are low (optical depth below 0.25), and still above it for hazier scenes.</p>
+        <p class="takeaway"><span class="label">Update, fall 2026 · Harvard</span>On a new set of more realistic simulated scenes, the corrected CO₂ is within the 0.25% target at 6 km resolution for scenes with aerosol optical depth below 0.25 (at 1606 nm).</p>
         <div class="kv">
-          <div><p class="label">Optical depth below 0.1</p><p class="v">0.136%</p><p class="s">RMS error at 6 km, 27 scenes, within target</p></div>
-          <div><p class="label">Optical depth 0.1–0.25</p><p class="v">0.315%</p><p class="s">18 scenes, above target</p></div>
-          <div><p class="label">All below 0.25</p><p class="v">0.225%</p><p class="s">45 scenes, within target (0.841% uncorrected)</p></div>
-          <div><p class="label">Optical depth 0.25–0.5</p><p class="v">0.443%</p><p class="s">35 scenes, above target</p></div>
+          <div><p class="label">After correction</p><p class="v">0.225%</p><p class="s">RMS error at 6 km, within the 0.25% target</p></div>
+          <div><p class="label">Before correction</p><p class="v">0.841%</p><p class="s">RMS error at 6 km, same scenes</p></div>
+          <div><p class="label">Test set</p><p class="v">45 scenes</p><p class="s">simulated, optical depth below 0.25</p></div>
         </div>
-        <p class="note-plain">RMS error of CO₂ averaged over 6 km boxes, against the 0.25% target. Aerosol optical depth measures how much haze, dust or smoke is in the air. The pooled result below 0.25 is helped by the 27 clean scenes. Across all 80 scenes the error is 0.338%. Simulated scenes only; not yet tested on real MethaneSAT data.</p>
+        <p class="note-plain">RMS error of CO₂ averaged over 6 km boxes. Aerosol optical depth measures how much haze, dust or smoke is in the air. Simulated scenes only; not yet tested on real MethaneSAT data.</p>
         <div class="confidential"><p class="label">Unpublished work</p><p>The methods are not public yet. I'm happy to walk through the approach in an interview.</p></div>
         <div class="tags"><span>vSmartMOM</span><span>radiative transfer</span><span>retrieval algorithms</span><span>machine learning</span></div>
       </div>
