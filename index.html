@@ -193,7 +193,7 @@ figure.wide a{display:block}
     <!-- Original headline: I build data pipelines and models that make satellite CO₂ measurements more accurate. -->
     <h1>I build data pipelines and models that make satellite CO₂ measurements more accurate, so far in simulation.</h1>
     <p class="lede">I work on <strong>satellite remote sensing</strong>, <strong>radiative transfer</strong> and <strong>machine-learning bias correction</strong> for greenhouse gas retrievals, with research at Harvard and Caltech.</p>
-    <p class="seeking">Seeking summer 2027 research / data science internships.</p>
+    <p class="seeking">Seeking summer 2027 research, data science and quantitative research internships.</p>
     <div class="links">
       <a class="btn primary" href="#research">See the research</a>
       <a class="btn" href="https://github.com/Leo-Di-Tommaso" target="_blank" rel="noopener">GitHub</a>
@@ -202,9 +202,9 @@ figure.wide a{display:block}
     </div>
   </div>
   <aside class="result" aria-label="Headline result">
-    <p class="label">Caltech, summer 2026 · simulated MethaneSAT scenes</p>
-    <p class="big">9.89<span class="arrow">→</span>0.34 <small>ppm</small></p>
-    <p>Median aerosol-induced CO₂ bias before and after correction, on 88 simulated MethaneSAT-like test scenes. The target is regional variations of 1–3 ppm on a ~430 ppm background.</p>
+    <p class="label">Harvard, fall 2026 · simulated MethaneSAT scenes</p>
+    <p class="big">0.225<small>% RMS error</small></p>
+    <p>Corrected CO₂ error in 6 km boxes on 45 simulated scenes with low aerosol load (optical depth below 0.25), against a 0.25% target. Hazier scenes still miss it.</p>
     <canvas id="spectrum" aria-hidden="true"></canvas>
   </aside>
 </header>
@@ -213,9 +213,9 @@ figure.wide a{display:block}
   <h2 id="selected-title" class="label">Selected results</h2>
   <div class="cards">
     <a class="card" href="#stage-3">
-      <p class="card-k">9.89 → 0.34 ppm</p>
-      <p>Median aerosol-induced CO₂ bias before and after my correction, on 88 simulated test scenes.</p>
-      <span class="card-link">Caltech research →</span>
+      <p class="card-k">0.225% RMS error</p>
+      <p>Corrected CO₂ error at 6 km resolution on 45 simulated scenes with low aerosol load, against a 0.25% target. Earlier result: median bias 9.89 → 0.34 ppm on 88 scenes.</p>
+      <span class="card-link">Caltech and Harvard research →</span>
     </a>
     <a class="card" href="#stage-2">
       <p class="card-k">R² 0.9998</p>
@@ -424,8 +424,8 @@ figure.wide a{display:block}
       <p>Outside research, I love hiking, cooking, watercolor painting and reading.</p>
     </div>
     <div class="skills">
-      <div><span class="label">Languages & tools</span>Python, Julia, R (terra, raster, ncdf4, tidyverse, ggplot2), Git, LaTeX, Maple</div>
-      <div><span class="label">Data pipelines & spatial data</span>Multi-satellite NetCDF alignment in R and Python: <a href="#stage-1">stage 1</a></div>
+      <div><span class="label">Languages & tools</span>Python (NumPy, pandas), Julia (Flux.jl), R (terra, raster, ncdf4, tidyverse, ggplot2), Git, LaTeX, Maple</div>
+      <div><span class="label">Data pipelines & spatial data</span>GIS and geospatial analysis, multi-satellite NetCDF alignment in R and Python: <a href="#stage-1">stage 1</a></div>
       <div><span class="label">Statistics</span>Robust regression, model selection (AICc, VIF): <a href="#stage-1">stage 1</a>. Least-squares calibration: <a href="#uv-dosimeter">UV dosimeter</a></div>
       <div><span class="label">Machine learning</span>Random forests, neural networks, emulator validation: <a href="#stage-2">radiative transfer emulator</a></div>
       <div><span class="label">Physics & domain</span>Radiative transfer, satellite remote sensing, greenhouse gas retrievals: <a href="#stage-2">stages 2</a>–<a href="#stage-3">3</a>. Instrument calibration: <a href="#uv-dosimeter">UV dosimeter</a></div>
